@@ -1,0 +1,83 @@
+/* Task 2: Dynamic Colour & Blink Frequency Cycling */
+
+#include <stdint.h>
+#include "inc/tm4c123gh6pm.h"
+
+void delayMs(int n);
+
+int main(void)
+{
+    SYSCTL_RCGC2_R |= 0x00000020; /* enable clock to GPIOF at clock gating control register: 
+                                      System control run mode clock gating 2 register*/
+
+
+    GPIO_PORTF_LOCK_R = 0x4C4F434B;
+    GPIO_PORTF_CR_R |= 0x01;      // Unlock PF0
+
+    GPIO_PORTF_DIR_R = 0x0E;      // PF3 , 2, 1 output
+    GPIO_PORTF_DEN_R = 0x1F;      // PF0 to PF4 digital ip op
+    GPIO_PORTF_PUR_R = 0x11;      // Pull-up on PF0, 4
+
+    int rate[3] = {1000, 500, 100};
+    int color[3] = {0x0E, 0x06, 0x08};
+    int r=0;
+    int c=0;
+
+    while(1)
+    {
+        GPIO_PORTF_DATA_R = color[c]; /* turn on all LEDs */
+
+        for(int i=0; i<rate[r];i++){
+            delayMs(1);
+            if((GPIO_PORTF_DATA_R & 0x10) == 0){
+                         r++;
+
+                         if(r>2){
+                             r=0;
+                         }
+                         while((GPIO_PORTF_DATA_R & 0x10) == 0);
+                    }
+
+                    if((GPIO_PORTF_DATA_R & 0x01) == 0){
+                        c++;
+
+                        if(c>2){
+                             c=0;
+                         }
+                        while((GPIO_PORTF_DATA_R & 0x01) == 0);
+
+                     }
+        }
+
+        GPIO_PORTF_DATA_R = 0; /* turn off all LEDs */
+
+        for(int i=0; i<rate[r];i++){
+            delayMs(1);
+            if((GPIO_PORTF_DATA_R & 0x10) == 0){
+                         r++;
+
+                         if(r>2){
+                             r=0;
+                         }
+                         while((GPIO_PORTF_DATA_R & 0x10) == 0);
+                    }
+
+                    if((GPIO_PORTF_DATA_R & 0x01) == 0){
+                        c++;
+
+                        if(c>2){
+                             c=0;
+                         }
+                        while((GPIO_PORTF_DATA_R & 0x01) == 0);
+
+                     }
+                }
+    }
+}
+void delayMs(int n)
+{
+int i, j;
+for(i = 0 ; i < n; i++)
+for(j = 0; j < 3180; j++) {} /* do nothing for 1 ms */
+}
+
