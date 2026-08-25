@@ -1,0 +1,40 @@
+/* Static Switch-to-LED Control*/
+#include <stdint.h>
+#include "inc/tm4c123gh6pm.h"
+
+int main(void)
+{
+    SYSCTL_RCGC2_R |= 0x00000020; /* enable clock to GPIOF at clock gating control register: 
+                                      System control run mode clock gating 2 register*/
+
+
+    GPIO_PORTF_LOCK_R = 0x4C4F434B;
+    GPIO_PORTF_CR_R |= 0x01;      // Unlock PF0
+
+    GPIO_PORTF_DIR_R = 0x0E;      // PF3 , 2, 1 output
+    GPIO_PORTF_DEN_R = 0x1F;      // PF0 to PF4 digital ip op
+    GPIO_PORTF_PUR_R = 0x11;      // Pull-up on PF0, 4
+
+    while(1)
+    {
+        // Check if SW1 and SW2 are ON
+        if ((GPIO_PORTF_DATA_R & 0x11)==0)
+                        {
+                            GPIO_PORTF_DATA_R = 0x0E;   // Turn white LED ON
+                        }
+        // Check if SW1 is ON
+        else if ((GPIO_PORTF_DATA_R & 0x10)==0)
+                {
+                    GPIO_PORTF_DATA_R = 0x04;   // Turn blue LED ON
+                }
+        // Check if SW2 is ON
+        else if ((GPIO_PORTF_DATA_R & 0x01)==0)
+        {
+            GPIO_PORTF_DATA_R = 0x08;   // Turn Green LED ON
+        }
+        else
+        {
+            GPIO_PORTF_DATA_R = 0x02;  // Turn RED LED ON
+        }
+    }
+}
